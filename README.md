@@ -1,3 +1,40 @@
+# Otimização e avaliação de prompts: de relato de bug a User Story
+
+**Problema:** transformar relatos de bugs, muitas vezes incompletos, em User Stories
+com critérios de aceitação verificáveis.
+
+**Meta:** pelo menos 0,80 em **cada uma** das cinco métricas, medidas no LangSmith em
+um dataset de 15 bugs.
+
+**Resultado:** a meta foi atingida na v5 do prompt com o `gpt-5-mini` (média 0,84 e
+F1-Score 0,81). Com o `gpt-4o-mini`, o mesmo prompt chegou à mesma média, mas parou em
+0,75 no F1-Score.
+
+| Versão | Técnica | Modelo | Média | F1-Score | Meta nas 5 métricas |
+| --- | --- | --- | ---: | ---: | :---: |
+| v1 | Prompt original | — | 0,84 | 0,76 | Não |
+| v2 | Few-shot | — | 0,73 | 0,69 | Não |
+| v3 | Chain of Thought (CoT) | `gpt-4o-mini` | 0,78 | 0,70 | Não |
+| v3 | CoT | `gpt-5-mini` | 0,82 | 0,79 | Não |
+| v5 | CoT refinado | `gpt-4o-mini` | 0,84 | 0,75 | Não |
+| **v5** | **CoT refinado** | **`gpt-5-mini`** | **0,84** | **0,81** | **Sim** |
+
+**O que os números mostraram:**
+
+- **Few-shot não ajudou aqui.** Com três exemplos no prompt, as cinco métricas caíram.
+- **A média esconde problemas.** O prompt original já tinha média 0,84, mas reprovava no
+  F1-Score.
+- **O modelo de raciocínio tem custo.** A latência mediana foi de 19,49 s com o `gpt-5-mini`,
+  contra 2,80 s com o `gpt-4o-mini`.
+
+O modelo da v1 e da v2 não foi registrado. Da v3 em diante, o avaliador foi o `gpt-4o`.
+Os resultados vêm de execuções únicas, então diferenças pequenas podem variar.
+
+*Desafio do MBA em Engenharia de Software com IA (Full Cycle), em andamento.*
+*Stack: Python, LangChain e LangSmith.*
+
+---
+
 ## A) Técnicas Aplicadas (Fase 2)
 
 ### Primeira técnica: Few-shot
@@ -464,13 +501,9 @@ do print mostra `-- AVG`; as médias vêm da execução do `evaluate.py`.
 
 ![Avaliação do prompt v5 com gpt-5-mini no LangSmith](v5-gpt5-mini.png)
 
-C) Seção "Como Executar":
+## C) Como Executar
 
-Instruções claras e detalhadas de como executar o projeto
-Pré-requisitos e dependências
-Comandos para cada fase do projeto
-
-## Executar avaliações no LangSmith
+### Executar avaliações no LangSmith
 
 Na raiz do projeto, instale as dependências e configure o `.env` a partir de
 `.env.example`. Preencha `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`,
@@ -479,6 +512,7 @@ provider escolhido (`OPENAI_API_KEY` ou `GOOGLE_API_KEY`).
 
 ```powershell
 python -m pip install -r requirements.txt
+python src/pull_prompts.py
 python src/push_prompts.py
 python src/evaluate.py
 ```
@@ -505,9 +539,3 @@ feedbacks ausentes também impedem aprovação.
 
 A execução faz chamadas ao modelo principal e aos avaliadores, com consumo
 de tokens conforme os providers configurados.
-
-Para verificar a integração sem chamadas externas:
-
-```powershell
-python -m pytest tests/test_evaluate.py -q
-```
