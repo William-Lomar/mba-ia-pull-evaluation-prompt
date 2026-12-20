@@ -30,7 +30,9 @@ F1-Score 0,81). Com o `gpt-4o-mini`, o mesmo prompt chegou à mesma média, mas 
 O modelo da v1 e da v2 não foi registrado. Da v3 em diante, o avaliador foi o `gpt-4o`.
 Os resultados vêm de execuções únicas, então diferenças pequenas podem variar.
 
-*Desafio do MBA em Engenharia de Software com IA (Full Cycle), em andamento.*
+*Começou como desafio do MBA em Engenharia de Software com IA (Full Cycle). O curso descontinuou
+o desafio, e o projeto foi encerrado depois de atingir a meta das métricas.*
+
 *Stack: Python, LangChain e LangSmith.*
 
 ---
